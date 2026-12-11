@@ -1672,7 +1672,10 @@ progresSKD = skd;
           KUNCI_TIMELINE,
           JSON.stringify(progresTimeline)
         );
-
+localStorage.setItem(
+  KUNCI_SKD,
+  JSON.stringify(progresSKD)
+);
         gambarTracker();
         gambarDokumen();
         gambarTimeline();
