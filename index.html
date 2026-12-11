@@ -1054,6 +1054,62 @@ $("fileMuat").onchange = e=>{
   e.target.value = "";
 };
 
+// ===== DOCUMENT CHECKLIST STORAGE =====
+
+const KUNCI_DOKUMEN = "cpns-reffita-dokumen-v1";
+
+function muatDokumen(){
+  try{
+    return JSON.parse(localStorage.getItem(KUNCI_DOKUMEN)) || {};
+  }catch(e){
+    return {};
+  }
+}
+
+let statusDokumen = muatDokumen();
+
+function gambarDokumen(){
+  const semua = document.querySelectorAll("[data-doc-id]");
+  let selesai = 0;
+
+  semua.forEach(cb=>{
+    const id = cb.dataset.docId;
+    cb.checked = !!statusDokumen[id];
+
+    if(cb.checked) selesai++;
+  });
+
+  const total = semua.length;
+  const persen = total ? Math.round(selesai/total*100) : 0;
+
+  $("dokumenJumlah").textContent =
+    selesai + " dari " + total + " dokumen";
+
+  $("dokumenPersen").textContent = persen + "%";
+  $("dokumenFill").style.width = persen + "%";
+}
+
+document.querySelectorAll("[data-doc-id]").forEach(cb=>{
+  cb.addEventListener("change",()=>{
+    const id = cb.dataset.docId;
+
+    if(cb.checked){
+      statusDokumen[id] = true;
+    }else{
+      delete statusDokumen[id];
+    }
+
+    localStorage.setItem(
+      KUNCI_DOKUMEN,
+      JSON.stringify(statusDokumen)
+    );
+
+    gambarDokumen();
+  });
+});
+
+gambarDokumen();
+
 gambar();
 gambarTracker();
 
