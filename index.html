@@ -682,16 +682,71 @@ $("formTambah").addEventListener("submit", e=>{
 $("cari").addEventListener("input", gambar);
 $("urut").addEventListener("change", gambar);
 
+
 $("btnUnduh").onclick = ()=>{
-  const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const cadangan = {
+    versi: 2,
+    tanggal: new Date().toISOString(),
+    links: data,
+    tracker: progresTugas
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(cadangan,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = "cpns-reffita-cadangan.json";
   a.click();
-  URL.revokeObjectURL(a.href);
+  URL.revokeObjectURL(url);
 };
+
 $("btnMuat").onclick = ()=> $("fileMuat").click();
+
 $("fileMuat").onchange = e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+
+  const r = new FileReader();
+
+  r.onload = ()=>{
+    try{
+      const cadangan = JSON.parse(r.result);
+
+      // Mendukung backup lama yang hanya berbentuk array link
+      const links = Array.isArray(cadangan)
+        ? cadangan
+        : cadangan.links;
+
+      const tracker = Array.isArray(cadangan)
+        ? {}
+        : (cadangan.tracker || {});
+
+      if(!Array.isArray(links) || typeof tracker !== "object" || tracker === null || Array.isArray(tracker)){
+        throw new Error("Format tidak valid");
+      }
+
+      if(confirm("Ganti data link dan progres tracker dengan isi cadangan?")){
+        data = links;
+        progresTugas = tracker;
+
+        simpan();
+        simpanTracker();
+
+        alert("Data link dan progres berhasil dimuat!");
+      }
+    }catch(err){
+      alert("File cadangan tidak valid.");
+    }
+  };
+
+  r.readAsText(f);
+  e.target.value = "";
+};
+
   const f = e.target.files[0];
   if(!f) return;
   const r = new FileReader();
