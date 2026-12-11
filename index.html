@@ -1632,7 +1632,9 @@ $("fileMuat").onchange = e=>{
       const timeline = Array.isArray(cadangan)
         ? {}
         : (cadangan.timeline || {});
-
+const skd = Array.isArray(cadangan)
+  ? {}
+  : (cadangan.skd || {});
       const objekValid = nilai =>
         typeof nilai === "object" &&
         nilai !== null &&
