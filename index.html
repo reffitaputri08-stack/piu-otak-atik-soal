@@ -1514,13 +1514,148 @@ function formatTanggal(teks){
   });
 }
 
+
 function gambarTimeline(){
-  
+  const wadah = $("timelineList");
+  wadah.innerHTML = "";
+
+  const sekarang = new Date();
+  const hariIni = new Date(
+    sekarang.getFullYear(),
+    sekarang.getMonth(),
+    sekarang.getDate()
+  );
+
+  let selesai = 0;
+  let tahapAktif = null;
+  let tahapBerikutnya = null;
+
+  TAHAPAN_CPNS.forEach((tahap,index)=>{
+    const [nama,mulai,akhir] = tahap;
+    const tanggalMulai = tanggalLokal(mulai);
+    const tanggalAkhir = tanggalLokal(akhir,true);
+    const ditandai = !!progresTimeline[index];
+
+    if(ditandai) selesai++;
+
+    let status = "";
+    let kelas = "";
+
+    if(ditandai){
+      status = "✓ Sudah ditandai selesai";
+      kelas = "tuntas";
+    }else if(hariIni >= tanggalMulai && hariIni <= tanggalAkhir){
+      status = "Sedang berlangsung";
+      kelas = "aktif";
+      if(tahapAktif === null) tahapAktif = tahap;
+    }else if(hariIni < tanggalMulai){
+      status = "Akan datang";
+      if(tahapBerikutnya === null) tahapBerikutnya = tahap;
+    }else{
+      status = "Jadwal telah berlalu";
+    }
+
+    const item = document.createElement("div");
+    item.className = "timeline-item " + kelas;
+
+    const nomor = document.createElement("div");
+    nomor.className = "timeline-nomor";
+    nomor.textContent = ditandai ? "✓" : index+1;
+
+    const info = document.createElement("div");
+    info.className = "timeline-info";
+
+    const judul = document.createElement("strong");
+    judul.textContent = nama;
+
+    const tanggal = document.createElement("div");
+    tanggal.className = "timeline-tanggal";
+    tanggal.textContent =
+      formatTanggal(mulai) + " – " + formatTanggal(akhir);
+
+    const labelStatus = document.createElement("span");
+    labelStatus.className = "timeline-status";
+    labelStatus.textContent = status;
+
+    const labelCheck = document.createElement("label");
+    labelCheck.className = "timeline-check";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = ditandai;
+
+    checkbox.addEventListener("change",()=>{
+      if(checkbox.checked){
+        progresTimeline[index] = true;
+      }else{
+        delete progresTimeline[index];
+      }
+
+      localStorage.setItem(
+        KUNCI_TIMELINE,
+        JSON.stringify(progresTimeline)
+      );
+
+      gambarTimeline();
+    });
+
+    const teksCheck = document.createElement("span");
+    teksCheck.textContent = "Sudah saya ikuti";
+
+    labelCheck.append(checkbox,teksCheck);
+    info.append(judul,tanggal,labelStatus,labelCheck);
+    item.append(nomor,info);
+    wadah.appendChild(item);
+  });
+
+  const total = TAHAPAN_CPNS.length;
+  const persen = total ? Math.round(selesai/total*100) : 0;
+
+  $("timelineSelesai").textContent = selesai;
+  $("timelineTotal").textContent = total;
+  $("timelinePersen").textContent = persen+"%";
+  $("timelineBar").style.width = persen+"%";
+
+  const countdown = $("timelineCountdown");
+  const judulCountdown = countdown.querySelector("strong");
+  const detailCountdown = countdown.querySelector("span");
+
+  if(tahapAktif){
+    judulCountdown.textContent =
+      "🌊 Sedang berlangsung: " + tahapAktif[0];
+    detailCountdown.textContent =
+      "Periode: " + formatTanggal(tahapAktif[1]) +
+      " – " + formatTanggal(tahapAktif[2]);
+
+  }else if(tahapBerikutnya){
+    const tanggalTujuan = tanggalLokal(tahapBerikutnya[1]);
+    const selisih = Math.ceil(
+      (tanggalTujuan-hariIni)/86400000
+    );
+
+    judulCountdown.textContent =
+      "🐳 " + tahapBerikutnya[0];
+
+    detailCountdown.textContent =
+      selisih === 0
+        ? "Dimulai hari ini!"
+        : "Dimulai dalam " + selisih + " hari (" +
+          formatTanggal(tahapBerikutnya[1]) + ")";
+
+  }else{
+    judulCountdown.textContent =
+      "🌟 Seluruh jadwal seleksi telah berlalu.";
+    detailCountdown.textContent =
+      "Periksa pengumuman resmi untuk informasi terbaru.";
+  }
+
+  perbaruiDashboard();
+}
+
 // ===== DASHBOARD PROGRES OTOMATIS =====
 
 function perbaruiDashboard(){
 
-  // 1. Progres bank link
   const totalLink = data.length;
   const linkSelesai = data.filter(d=>d.selesai).length;
   const persenLink = totalLink
@@ -1531,7 +1666,6 @@ function perbaruiDashboard(){
   $("dashLinkDetail").textContent = linkSelesai+" selesai";
   $("dashLinkBar").style.width = persenLink+"%";
 
-  // 2. Progres administrasi
   const totalTugas = KATEGORI_TUGAS.reduce(
     (jumlah,kelompok)=>jumlah+kelompok.tugas.length,0
   );
@@ -1553,7 +1687,6 @@ function perbaruiDashboard(){
     tugasSelesai+" dari "+totalTugas+" tugas";
   $("dashTugasBar").style.width = persenTugas+"%";
 
-  // 3. Progres dokumen
   const semuaDokumen = document.querySelectorAll("[data-doc-id]");
   const totalDokumen = semuaDokumen.length;
   const dokumenSelesai = [...semuaDokumen].filter(
@@ -1569,7 +1702,6 @@ function perbaruiDashboard(){
     dokumenSelesai+" dari "+totalDokumen+" dokumen";
   $("dashDokumenBar").style.width = persenDokumen+"%";
 
-  // 4. Progres timeline
   const totalTimeline = TAHAPAN_CPNS.length;
   const timelineSelesai = TAHAPAN_CPNS.filter(
     (tahap,index)=>!!progresTimeline[index]
