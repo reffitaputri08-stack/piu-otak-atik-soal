@@ -1317,6 +1317,218 @@ document.querySelectorAll("[data-doc-id]").forEach(cb=>{
 });
 
 gambarDokumen();
+// ===== TIMELINE SELEKSI CPNS =====
+
+const KUNCI_TIMELINE = "cpns-reffita-timeline-v1";
+
+const TAHAPAN_CPNS = [
+  ["Pengumuman Lowongan","2026-11-25","2026-12-09"],
+  ["Pendaftaran","2026-11-27","2026-12-21"],
+  ["Pengumuman Hasil Seleksi Administrasi","2027-01-05","2027-01-08"],
+  ["Masa Sanggah Administrasi","2027-01-09","2027-01-11"],
+  ["Pengumuman Pasca Sanggah Administrasi","2027-01-14","2027-01-16"],
+  ["Pengumuman Jadwal SKD/Selkom","2027-01-27","2027-02-01"],
+  ["Pelaksanaan SKD/Selkom","2027-02-02","2027-02-21"],
+  ["Pengumuman Hasil SKD/Selkom","2027-03-01","2027-03-07"],
+  ["Pengumuman Jadwal SKB/SKT/SKTT","2027-03-24","2027-03-29"],
+  ["Pelaksanaan SKB CAT/SKT CAT/SKTT CAT Metode CAT","2027-03-30","2027-04-06"],
+  ["Pelaksanaan SKB Tambahan/SKT non CAT/SKTT non CAT","2027-04-03","2027-04-12"],
+  ["Pengumuman Pra Sanggah Hasil Integrasi Akhir","2027-04-15","2027-04-20"],
+  ["Masa Sanggah Hasil Integrasi Akhir","2027-04-21","2027-04-23"],
+  ["Pengumuman Pasca Sanggah Hasil Integrasi Akhir","2027-04-29","2027-05-02"],
+  ["Pengisian DRH","2027-05-03","2027-05-17"]
+];
+
+function muatTimeline(){
+  try{
+    const hasil = JSON.parse(localStorage.getItem(KUNCI_TIMELINE));
+    return hasil && typeof hasil === "object" && !Array.isArray(hasil) ? hasil : {};
+  }catch(e){
+    return {};
+  }
+}
+
+let progresTimeline = muatTimeline();
+
+function tanggalLokal(teks, akhir=false){
+  const [tahun,bulan,hari] = teks.split("-").map(Number);
+  return akhir
+    ? new Date(tahun,bulan-1,hari,23,59,59,999)
+    : new Date(tahun,bulan-1,hari,0,0,0,0);
+}
+
+function formatTanggal(teks){
+  return tanggalLokal(teks).toLocaleDateString("id-ID",{
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  });
+}
+
+function gambarTimeline(){
+  const sekarang = new Date();
+  const wadah = $("timelineList");
+  wadah.innerHTML = "";
+
+  let selesai = 0;
+  let aktif = null;
+  let berikutnya = null;
+
+  TAHAPAN_CPNS.forEach((tahap,index)=>{
+    const [nama,mulai,akhir] = tahap;
+    const awal = tanggalLokal(mulai);
+    const batas = tanggalLokal(akhir,true);
+
+    let status = "Belum dimulai";
+    let kelas = "";
+
+    if(sekarang > batas){
+      status = "Periode berakhir";
+    }else if(sekarang >= awal && sekarang <= batas){
+      status = "Sedang berlangsung";
+      kelas = "aktif";
+      if(!aktif) aktif = tahap;
+    }else if(!berikutnya && sekarang < awal){
+      berikutnya = tahap;
+    }
+
+    const sudah = !!progresTimeline[index];
+
+    if(sudah) selesai++;
+
+    if(sudah){
+      kelas = "tuntas";
+      status = "Selesai ditandai";
+    }
+
+    const item = document.createElement("div");
+    item.className = "timeline-item " + kelas;
+
+    const nomor = document.createElement("div");
+    nomor.className = "timeline-nomor";
+    nomor.textContent = sudah ? "✓" : index+1;
+
+    const info = document.createElement("div");
+    info.className = "timeline-info";
+
+    const judul = document.createElement("strong");
+    judul.textContent = nama;
+
+    const tanggal = document.createElement("div");
+    tanggal.className = "timeline-tanggal";
+    tanggal.textContent = formatTanggal(mulai) + " – " + formatTanggal(akhir);
+
+    const labelStatus = document.createElement("span");
+    labelStatus.className = "timeline-status";
+    labelStatus.textContent = status;
+
+    const labelCheck = document.createElement("label");
+    labelCheck.className = "timeline-check";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = sudah;
+    cb.addEventListener("change",()=>{
+      if(cb.checked){
+        progresTimeline[index] = true;
+      }else{
+        delete progresTimeline[index];
+      }
+
+      localStorage.setItem(
+        KUNCI_TIMELINE,
+        JSON.stringify(progresTimeline)
+      );
+
+      gambarTimeline();
+    });
+
+    const teksCheck = document.createElement("span");
+    teksCheck.textContent = "Sudah saya ikuti";
+
+    labelCheck.append(cb,teksCheck);
+    info.append(judul,tanggal,labelStatus,labelCheck);
+    item.append(nomor,info);
+    wadah.appendChild(item);
+  });
+
+  const persen = Math.round(selesai/TAHAPAN_CPNS.length*100);
+
+  $("timelineSelesai").textContent = selesai;
+  $("timelineTotal").textContent = TAHAPAN_CPNS.length;
+  $("timelinePersen").textContent = persen+"%";
+  $("timelineBar").style.width = persen+"%";
+
+  const countdown = $("timelineCountdown");
+
+  if(aktif){
+    const sisa = Math.ceil(
+      (tanggalLokal(aktif[2],true)-sekarang)/86400000
+    );
+
+    countdown.innerHTML = "";
+    const judul = document.createElement("strong");
+    judul.textContent = "🌊 Tahapan sedang berlangsung: "+aktif[0];
+
+    const teks = document.createElement("span");
+    teks.textContent = "Periode berakhir dalam "+sisa+" hari.";
+
+    countdown.append(judul,teks);
+  }else if(berikutnya){
+    const hari = Math.ceil(
+      (tanggalLokal(berikutnya[1])-sekarang)/86400000
+    );
+
+    countdown.innerHTML = "";
+    const judul = document.createElement("strong");
+    judul.textContent = "🐳 Tahapan berikutnya: "+berikutnya[0];
+
+    const teks = document.createElement("span");
+    teks.textContent = hari+" hari lagi · Dimulai "+formatTanggal(berikutnya[1]);
+
+    countdown.append(judul,teks);
+  }else{
+    countdown.innerHTML = "";
+    const judul = document.createElement("strong");
+    judul.textContent = "🌟 Seluruh periode jadwal telah berlalu.";
+
+    const teks = document.createElement("span");
+    teks.textContent = "Periksa pengumuman resmi untuk informasi lanjutan.";
+
+    countdown.append(judul,teks);
+  }
+}
+
+// ===== UBAH KELOMPOK DOKUMEN MENJADI ACCORDION =====
+
+document.querySelectorAll(".dokumen-grup").forEach(grup=>{
+  const judulLama = grup.querySelector("h3");
+  if(!judulLama) return;
+
+  const detail = document.createElement("details");
+  detail.className = "lipat dokumen-grup";
+
+  const ringkasan = document.createElement("summary");
+  ringkasan.textContent = judulLama.textContent;
+
+  const isi = document.createElement("div");
+  isi.className = "lipat-isi";
+
+  [...grup.children].forEach(elemen=>{
+    if(elemen !== judulLama){
+      isi.appendChild(elemen);
+    }
+  });
+
+  detail.append(ringkasan,isi);
+  grup.replaceWith(detail);
+});
+
+// ===== PANTAU CHECKLIST DOKUMEN =====
+
+gambarDokumen();
+
+gambarTimeline();
 
 gambar();
 gambarTracker();
