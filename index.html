@@ -170,6 +170,100 @@ footer svg{width:46px;height:46px;vertical-align:middle;margin:0 8px}
 }
   @media(max-width:560px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== DOCUMENT CHECKLIST CPNS ===== */
+.dokumen-intro{
+  background:linear-gradient(135deg,#EAF7FA,#D3F0F7);
+  border-radius:16px;
+  padding:15px;
+  margin-bottom:16px;
+}
+.dokumen-intro h3{
+  margin:0 0 5px;
+  color:var(--laut-dalam);
+}
+.dokumen-intro p{
+  margin:0;
+  color:var(--redup);
+  font-size:.9rem;
+}
+.dokumen-stat{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.9rem;
+  font-weight:600;
+}
+.dokumen-bar{
+  height:11px;
+  background:var(--buih);
+  border-radius:20px;
+  overflow:hidden;
+  margin:8px 0 18px;
+}
+.dokumen-fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--laut-terang),var(--sukses));
+  transition:width .3s;
+}
+.dokumen-grup{
+  margin-top:20px;
+}
+.dokumen-grup h3{
+  color:var(--laut-dalam);
+  font-size:1rem;
+  margin-bottom:9px;
+}
+.dokumen-item{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px;
+  border:1.5px solid var(--garis);
+  border-radius:14px;
+  margin-bottom:8px;
+  background:#fff;
+  color:var(--teks);
+}
+.dokumen-item:has(input:checked){
+  background:#EAF8F3;
+  border-color:#9AD8C2;
+}
+.dokumen-item input{
+  width:20px;
+  height:20px;
+  flex:none;
+  margin-top:2px;
+  accent-color:var(--sukses);
+}
+.dokumen-item strong{
+  display:block;
+  font-size:.92rem;
+}
+.dokumen-item small{
+  display:block;
+  color:var(--redup);
+  font-size:.82rem;
+  font-weight:400;
+  margin-top:3px;
+}
+.dokumen-catatan{
+  padding:13px;
+  margin-top:16px;
+  border-radius:14px;
+  background:#FFF8E8;
+  border:1px solid #F0D99A;
+  color:#765D20;
+  font-size:.85rem;
+}
+.dokumen-link{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:14px;
+}
 </style>
 </head>
 <body>
