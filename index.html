@@ -473,6 +473,64 @@ footer svg{width:46px;height:46px;vertical-align:middle;margin:0 8px}
     opacity:0;
   }
 }
+
+/* ===== DASHBOARD PROGRES BELAJAR ===== */
+.dashboard{
+  background:linear-gradient(145deg,#0B4F6E,#137A9E);
+  color:white;
+  border:0;
+}
+.dashboard h2{color:white}
+.dashboard-intro{
+  color:#D3F0F7;
+  font-size:.9rem;
+  margin:-5px 0 16px;
+}
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.dashboard-card{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:16px;
+  padding:14px;
+  min-width:0;
+}
+.dashboard-card small{
+  display:block;
+  color:#D3F0F7;
+  font-size:.8rem;
+}
+.dashboard-card strong{
+  display:block;
+  font-size:1.55rem;
+  margin:3px 0;
+}
+.dashboard-card .dashboard-detail{
+  color:#D3F0F7;
+  font-size:.78rem;
+}
+.dashboard-track{
+  height:9px;
+  background:rgba(255,255,255,.2);
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.dashboard-fill{
+  height:100%;
+  width:0;
+  background:#D3F0F7;
+  border-radius:20px;
+  transition:width .4s;
+}
+@media(max-width:560px){
+  .dashboard-grid{gap:8px}
+  .dashboard-card{padding:11px}
+  .dashboard-card strong{font-size:1.3rem}
+}
 </style>
 </head>
 <body>
