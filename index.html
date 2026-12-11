@@ -1193,6 +1193,7 @@ function muat(){
 function simpan(){
   try{ localStorage.setItem(KUNCI, JSON.stringify(data)); }catch(e){}
   gambar();
+  perbaruiDashboard();
 }
 const $ = id => document.getElementById(id);
 function ikon(nama,vb){
