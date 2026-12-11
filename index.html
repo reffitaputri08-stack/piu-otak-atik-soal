@@ -1147,12 +1147,16 @@ $("cari").addEventListener("input", gambar);
 $("urut").addEventListener("change", gambar);
 
 
+// ===== BACKUP DAN RESTORE SEMUA DATA =====
+
 $("btnUnduh").onclick = ()=>{
   const cadangan = {
-    versi: 2,
+    versi: 3,
     tanggal: new Date().toISOString(),
     links: data,
-    tracker: progresTugas
+    tracker: progresTugas,
+    dokumen: statusDokumen,
+    timeline: progresTimeline
   };
 
   const blob = new Blob(
@@ -1170,7 +1174,6 @@ $("btnUnduh").onclick = ()=>{
 
 $("btnMuat").onclick = ()=> $("fileMuat").click();
 
-
 $("fileMuat").onchange = e=>{
   const f = e.target.files[0];
   if(!f) return;
@@ -1189,69 +1192,56 @@ $("fileMuat").onchange = e=>{
         ? {}
         : (cadangan.tracker || {});
 
-      if(
-        !Array.isArray(links) ||
-        typeof tracker !== "object" ||
-        tracker === null ||
-        Array.isArray(tracker)
-      ){
-        throw new Error("Format tidak valid");
-      }
-
-      if(confirm("Ganti data link dan progres tracker dengan isi cadangan?")){
-        data = links;
-        progresTugas = tracker;
-
-        simpan();
-        simpanTracker();
-
-        alert("Data link dan progres berhasil dimuat!");
-      }
-    }catch(err){
-      alert("File cadangan tidak valid.");
-    }
-  };
-
-  r.readAsText(f);
-  e.target.value = "";
-};
-
-
-$("fileMuat").onchange = e=>{
-  const f = e.target.files[0];
-  if(!f) return;
-
-  const r = new FileReader();
-
-  r.onload = ()=>{
-    try{
-      const cadangan = JSON.parse(r.result);
-
-      const links = Array.isArray(cadangan)
-        ? cadangan
-        : cadangan.links;
-
-      const tracker = Array.isArray(cadangan)
+      const dokumen = Array.isArray(cadangan)
         ? {}
-        : (cadangan.tracker || {});
+        : (cadangan.dokumen || {});
+
+      const timeline = Array.isArray(cadangan)
+        ? {}
+        : (cadangan.timeline || {});
+
+      const objekValid = nilai =>
+        typeof nilai === "object" &&
+        nilai !== null &&
+        !Array.isArray(nilai);
 
       if(
         !Array.isArray(links) ||
-        typeof tracker !== "object" ||
-        tracker === null ||
-        Array.isArray(tracker)
+        !objekValid(tracker) ||
+        !objekValid(dokumen) ||
+        !objekValid(timeline)
       ){
         throw new Error("Format tidak valid");
       }
 
-      if(confirm("Ganti data link dan progres tracker dengan isi cadangan?")){
+      if(confirm("Ganti seluruh data dengan isi file cadangan?")){
         data = links;
         progresTugas = tracker;
+        statusDokumen = dokumen;
+        progresTimeline = timeline;
 
         simpan();
-        simpanTracker();
 
-        alert("Data link dan progres berhasil dimuat!");
+        localStorage.setItem(
+          KUNCI_TRACKER,
+          JSON.stringify(progresTugas)
+        );
+
+        localStorage.setItem(
+          KUNCI_DOKUMEN,
+          JSON.stringify(statusDokumen)
+        );
+
+        localStorage.setItem(
+          KUNCI_TIMELINE,
+          JSON.stringify(progresTimeline)
+        );
+
+        gambarTracker();
+        gambarDokumen();
+        gambarTimeline();
+
+        alert("Seluruh data berhasil dimuat!");
       }
     }catch(err){
       alert("File cadangan tidak valid.");
