@@ -378,6 +378,188 @@ const LINK_AWAL = [];
 const KUNCI = "cpns-reffita-v1";
 const JENIS = ["Semua","Latihan soal","Tryout (TO)","Materi","Video","Info resmi","Lainnya"];
 const IKON = {"Latihan soal":"ikan","Tryout (TO)":"kepiting","Materi":"bintang","Video":"ubur","Info resmi":"paus","Lainnya":"gurita"};
+  
+// ===== CPNS ADMINISTRATION TRACKER =====
+
+const KUNCI_TRACKER = "cpns-reffita-tracker-v1";
+
+const KATEGORI_TUGAS = [
+  {
+    nama: "01. Persiapan dokumen",
+    tugas: [
+      ["Periksa kesesuaian nama dan tanggal lahir pada dokumen", "Pastikan data identitas konsisten."],
+      ["Siapkan KTP", "Periksa keterbacaan dan kejelasan hasil pindai."],
+      ["Siapkan ijazah S1", "Pastikan dokumen sesuai ketentuan."],
+      ["Siapkan transkrip nilai", "Periksa kelengkapan dan keterbacaan."],
+      ["Siapkan pasfoto", "Ikuti ketentuan foto pada pengumuman."],
+      ["Siapkan dokumen pendukung lainnya", "Sesuaikan dengan persyaratan formasi Kemenhut."],
+      ["Periksa format dan ukuran seluruh dokumen", "Jangan mengasumsikan format dari seleksi tahun sebelumnya."]
+    ]
+  },
+  {
+    nama: "02. Persiapan akun SSCASN",
+    tugas: [
+      ["Pastikan email aktif", "Gunakan email yang dapat diakses selama seleksi."],
+      ["Pastikan nomor HP aktif", "Pastikan nomor dapat menerima informasi."],
+      ["Baca panduan pendaftaran SSCASN", "Periksa petunjuk resmi dari BKN."],
+      ["Buat akun SSCASN", "Kerjakan ketika periode pendaftaran resmi dibuka."],
+      ["Selesaikan verifikasi identitas dan swafoto", "Ikuti instruksi portal."],
+      ["Periksa kembali data akun", "Pastikan tidak ada kesalahan input."],
+      ["Simpan Kartu Informasi Akun", "Simpan salinan pribadi dengan aman."]
+    ]
+  },
+  {
+    nama: "03. Pemilihan formasi Kemenhut",
+    tugas: [
+      ["Baca pengumuman resmi CPNS Kemenhut", "Catat jadwal dan seluruh ketentuan."],
+      ["Periksa formasi Pengendali Ekosistem Hutan (PEH)", "Periksa jenjang, kualifikasi pendidikan, dan unit kerja."],
+      ["Periksa formasi Penyuluh Kehutanan", "Periksa jenjang, kualifikasi pendidikan, dan unit kerja."],
+      ["Bandingkan persyaratan pendidikan", "Pastikan ijazah sesuai dengan kualifikasi formasi."],
+      ["Periksa lokasi dan unit penempatan", "Catat lokasi penempatan yang tersedia."],
+      ["Periksa persyaratan khusus jabatan", "Termasuk sertifikat atau dokumen tambahan jika diwajibkan."],
+      ["Tentukan pilihan formasi", "Pertimbangkan kesesuaian kompetensi dan ketentuan seleksi."]
+    ]
+  },
+  {
+    nama: "04. Pengisian dan pengiriman lamaran",
+    tugas: [
+      ["Lengkapi biodata SSCASN", "Periksa seluruh informasi pribadi."],
+      ["Isi riwayat pendidikan", "Pastikan sesuai ijazah dan transkrip."],
+      ["Pilih instansi Kementerian Kehutanan", "Periksa kembali nama instansi."],
+      ["Pilih jabatan dan formasi", "Pastikan pilihan sesuai rencana."],
+      ["Unggah seluruh dokumen", "Pastikan berkas terbaca dan sesuai ketentuan."],
+      ["Periksa kembali seluruh isian", "Lakukan pengecekan sebelum finalisasi."],
+      ["Akhiri proses pendaftaran", "Pastikan pendaftaran benar-benar terkirim."],
+      ["Unduh bukti pendaftaran", "Simpan bukti dan kartu pendaftaran."]
+    ]
+  },
+  {
+    nama: "05. Pemantauan setelah pendaftaran",
+    tugas: [
+      ["Pantau pengumuman seleksi administrasi", "Periksa jadwal resmi."],
+      ["Periksa hasil seleksi administrasi", "Pastikan status kelulusan."],
+      ["Pelajari ketentuan masa sanggah", "Gunakan hanya jika ada alasan yang sesuai ketentuan."],
+      ["Pantau jadwal pelaksanaan SKD", "Catat tanggal dan lokasi ujian."],
+      ["Unduh kartu peserta ujian", "Ikuti ketentuan pengunduhan."],
+      ["Pantau hasil SKD", "Periksa pengumuman resmi."],
+      ["Pantau tahapan seleksi selanjutnya", "Ikuti seluruh jadwal dan instruksi resmi."]
+    ]
+  }
+];
+
+let progresTugas = {};
+
+function muatTracker(){
+  try{
+    return JSON.parse(localStorage.getItem(KUNCI_TRACKER)) || {};
+  }catch(e){
+    return {};
+  }
+}
+
+progresTugas = muatTracker();
+
+function simpanTracker(){
+  try{
+    localStorage.setItem(KUNCI_TRACKER,JSON.stringify(progresTugas));
+  }catch(e){
+    alert("Progres belum berhasil disimpan. Silakan unduh cadangan data.");
+  }
+  gambarTracker();
+}
+
+function gambarTracker(){
+  const wadah = $("daftarTugas");
+  wadah.innerHTML = "";
+
+  let total = 0;
+  let selesai = 0;
+
+  KATEGORI_TUGAS.forEach((kelompok,index)=>{
+    const grup = document.createElement("div");
+    grup.className = "grup-tugas";
+
+    const judul = document.createElement("h3");
+    judul.textContent = kelompok.nama;
+    grup.appendChild(judul);
+
+    const list = document.createElement("div");
+    list.className = "tugas-list";
+
+    kelompok.tugas.forEach((item,nomor)=>{
+      const id = index+"-"+nomor;
+      const status = !!progresTugas[id];
+
+      total++;
+      if(status) selesai++;
+
+      const baris = document.createElement("label");
+      baris.className = "tugas"+(status?" done":"");
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = status;
+      cb.setAttribute("aria-label","Selesaikan tugas: "+item[0]);
+
+      const isi = document.createElement("div");
+      isi.className = "tugas-info";
+
+      const nama = document.createElement("strong");
+      nama.textContent = item[0];
+
+      const keterangan = document.createElement("small");
+      keterangan.textContent = item[1];
+
+      isi.append(nama,keterangan);
+
+      if(status){
+        const tanggal = document.createElement("small");
+        tanggal.className = "tanggal";
+        tanggal.textContent = "✓ Selesai";
+        isi.appendChild(tanggal);
+      }
+
+      cb.addEventListener("change",()=>{
+        if(cb.checked){
+          progresTugas[id] = true;
+        }else{
+          delete progresTugas[id];
+        }
+        simpanTracker();
+      });
+
+      baris.append(cb,isi);
+      list.appendChild(baris);
+    });
+
+    grup.appendChild(list);
+    wadah.appendChild(grup);
+  });
+
+  const persen = total ? Math.round(selesai/total*100) : 0;
+
+  $("jumlahTugas").textContent = total;
+  $("jumlahSelesai").textContent = selesai;
+  $("persenTugas").textContent = persen+"%";
+  $("barTracker").style.width = persen+"%";
+
+  let pesan = "Perjalanan dimulai dari satu langkah kecil.";
+  if(persen===100){
+    pesan = "Semua checklist selesai! Pastikan kembali seluruh ketentuan resmi. 🌟";
+  }else if(persen>=75){
+    pesan = "Sedikit lagi! Tetap teliti dan jangan lewatkan detail.";
+  }else if(persen>=50){
+    pesan = "Kamu sudah melewati separuh perjalanan. Teruskan!";
+  }else if(persen>=25){
+    pesan = "Awal yang baik! Satu per satu, semua bisa dipersiapkan.";
+  }
+
+  $("pesanTracker").textContent = pesan;
+}
+
+// Jalankan dashboard
+gambarTracker();
+
 let data = muat();
 let filter = "Semua";
 
