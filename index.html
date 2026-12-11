@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persiapan CPNS Reffita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --laut-dalam:#0A3A52;
+  --laut:#13708F;
+  --laut-terang:#2BA3BF;
+  --buih:#CBEBF1;
+  --pasir:#F3FAFB;
+  --teks:#0E2A38;
+  --teks-redup:#4C6B79;
+  --garis:#BFDDE5;
+  --kartu:#FFFFFF;
+  --sukses:#1E8E6E;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Figtree,system-ui,sans-serif;background:var(--pasir);color:var(--teks);line-height:1.55}
+a{color:var(--laut)}
+:focus-visible{outline:3px solid var(--laut-terang);outline-offset:2px}
+
+header{background:linear-gradient(180deg,var(--laut-dalam),var(--laut));color:#fff;padding:40px 20px 0}
+.wrap{max-width:900px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;letter-spacing:-.02em}
+header p{margin:0;color:var(--buih);max-width:52ch}
+.progres{display:flex;align-items:center;gap:14px;margin-top:22px;max-width:420px}
+.bar{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--buih);border-radius:99px;transition:width .4s}
+.progres b{font-weight:700;white-space:nowrap}
+.ombak{display:block;width:100%;height:54px;margin-top:-1px}
+
+main{max-width:900px;margin:0 auto;padding:8px 20px 60px}
+.panel{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:18px;margin-bottom:22px}
+.panel h2{margin:0 0 12px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .penuh{grid-column:1/-1}
+label{display:block;font-size:.85rem;font-weight:500;color:var(--teks-redup);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--garis);border-radius:9px;background:#fff;color:var(--teks)}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--laut);background:var(--laut);color:#fff;padding:9px 16px;font-weight:700}
+button:hover{background:var(--laut-dalam);border-color:var(--laut-dalam)}
+button.sekunder{background:#fff;color:var(--laut)}
+button.sekunder:hover{background:var(--buih)}
+.aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.alat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.alat input{flex:1;min-width:180px}
+.tab{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab button{background:#fff;color:var(--laut);border-color:var(--garis);padding:6px 13px;font-weight:500;border-radius:99px}
+.tab button[aria-pressed="true"]{background:var(--laut);color:#fff;border-color:var(--laut)}
+
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{display:flex;gap:12px;align-items:flex-start;background:var(--kartu);border:1px solid var(--garis);border-left:5px solid var(--laut-terang);border-radius:12px;padding:13px 14px}
+li.selesai{border-left-color:var(--sukses);background:#F4FBF8}
+li.selesai .judul{text-decoration:line-through;color:var(--teks-redup)}
+li input[type=checkbox]{width:20px;height:20px;margin-top:3px;accent-color:var(--sukses);flex:none}
+.isi{flex:1;min-width:0}
+.judul{font-weight:700;word-break:break-word}
+.meta{font-size:.82rem;color:var(--teks-redup);margin-top:2px}
+.catatan{font-size:.9rem;margin-top:4px}
+.hapus{background:none;border:none;color:var(--teks-redup);padding:4px 8px;font-weight:500}
+.hapus:hover{background:#fde8e8;color:#a32121}
+.kosong{text-align:center;color:var(--teks-redup);padding:30px 10px;border:2px dashed var(--garis);border-radius:12px}
+footer{text-align:center;color:var(--teks-redup);font-size:.85rem;padding-bottom:30px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Persiapan CPNS Reffita</h1>
+    <p>Semua link latihan soal, tryout, materi, dan video belajar dalam satu tempat.</p>
+    <div class="progres">
+      <div class="bar" aria-hidden="true"><span id="isiBar"></span></div>
+      <b id="teksProgres">0 dari 0 selesai</b>
+    </div>
+  </div>
+  <svg class="ombak" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#F3FAFB" d="M0 30C180 54 360 54 540 32S900 6 1080 22s240 28 360 8V54H0Z"/>
+  </svg>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="judulTambah">
+    <h2 id="judulTambah">Tambah link baru</h2>
+    <form id="formTambah" class="grid">
+      <div class="penuh">
+        <label for="fJudul">Judul</label>
+        <input id="fJudul" required placeholder="Contoh: Tryout SKD gratis seri 1">
+      </div>
+      <div class="penuh">
+        <label for="fUrl">Link</label>
+        <input id="fUrl" type="url" required placeholder="https://...">
+      </div>
+      <div>
+        <label for="fJenis">Jenis</label>
+        <select id="fJenis">
+          <option>Latihan soal</option>
+          <option>Tryout (TO)</option>
+          <option>Materi</option>
+          <option>Video</option>
+          <option>Info resmi</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+      <div>
+        <label for="fBagian">Bagian</label>
+        <select id="fBagian">
+          <option>Semua bagian</option>
+          <option>TWK</option>
+          <option>TIU</option>
+          <option>TKP</option>
+        </select>
+      </div>
+      <div class="penuh">
+        <label for="fCatatan">Catatan (boleh kosong)</label>
+        <input id="fCatatan" placeholder="Contoh: dikerjakan Sabtu, target nilai 400">
+      </div>
+      <div class="penuh aksi" style="margin-top:2px">
+        <button type="submit">Simpan link</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="alat">
+    <input id="cari" type="search" placeholder="Cari judul atau catatan" aria-label="Cari link">
+    <select id="urut" aria-label="Urutkan">
+      <option value="baru">Terbaru dulu</option>
+      <option value="lama">Terlama dulu</option>
+      <option value="belum">Belum selesai dulu</option>
+    </select>
+  </div>
+  <div class="tab" id="tab" role="group" aria-label="Filter jenis"></div>
+
+  <ul id="daftar"></ul>
+
+  <section class="panel" style="margin-top:26px">
+    <h2>Cadangkan data</h2>
+    <p class="meta" style="margin-top:0">Data tersimpan di browser ini saja. Unduh cadangan agar aman, lalu muat kembali di perangkat lain.</p>
+    <div class="aksi">
+      <button class="sekunder" id="btnUnduh" type="button">Unduh cadangan (.json)</button>
+      <button class="sekunder" id="btnMuat" type="button">Muat cadangan</button>
+      <input id="fileMuat" type="file" accept="application/json" hidden>
+    </div>
+  </section>
+</main>
+
+<footer>Semangat belajar, Reffita!</footer>
+
+<script>
+/* Link awal: tambahkan di sini agar langsung muncul untuk semua perangkat
+   setelah di-commit ke GitHub. Contoh:
+   {judul:"Tryout SKD 1", url:"https://contoh.com/to1", jenis:"Tryout (TO)", bagian:"Semua bagian", catatan:"", selesai:false}
+*/
+const LINK_AWAL = [];
+
+const KUNCI = "cpns-reffita-v1";
+const JENIS = ["Semua","Latihan soal","Tryout (TO)","Materi","Video","Info resmi","Lainnya"];
+let data = muat();
+let filter = "Semua";
+
+function muat(){
+  try{
+    const t = localStorage.getItem(KUNCI);
+    if(t) return JSON.parse(t);
+  }catch(e){}
+  return LINK_AWAL.map((x,i)=>({id:Date.now()+i, selesai:false, ...x}));
+}
+function simpan(){
+  try{ localStorage.setItem(KUNCI, JSON.stringify(data)); }catch(e){}
+  gambar();
+}
+
+const $ = id => document.getElementById(id);
+
+function gambar(){
+  // tab
+  $("tab").innerHTML = "";
+  JENIS.forEach(j=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = j;
+    b.setAttribute("aria-pressed", String(j===filter));
+    b.onclick = ()=>{ filter=j; gambar(); };
+    $("tab").appendChild(b);
+  });
+
+  // progres
+  const selesai = data.filter(d=>d.selesai).length;
+  $("isiBar").style.width = data.length ? (selesai/data.length*100)+"%" : "0";
+  $("teksProgres").textContent = selesai + " dari " + data.length + " selesai";
+
+  // filter + urut
+  const q = $("cari").value.trim().toLowerCase();
+  let hasil = data.filter(d =>
+    (filter==="Semua" || d.jenis===filter) &&
+    (!q || (d.judul+" "+(d.catatan||"")).toLowerCase().includes(q))
+  );
+  const u = $("urut").value;
+  hasil.sort((a,b)=>{
+    if(u==="lama") return a.id-b.id;
+    if(u==="belum") return (a.selesai-b.selesai) || (b.id-a.id);
+    return b.id-a.id;
+  });
+
+  const ul = $("daftar");
+  ul.innerHTML = "";
+  if(!hasil.length){
+    const li = document.createElement("li");
+    li.className = "kosong";
+    li.style.display = "block";
+    li.textContent = data.length
+      ? "Tidak ada link yang cocok. Coba ganti kata kunci atau filter."
+      : "Belum ada link. Isi formulir di atas untuk menyimpan link pertama.";
+    ul.appendChild(li);
+    return;
+  }
+  hasil.forEach(d=>{
+    const li = document.createElement("li");
+    if(d.selesai) li.className = "selesai";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!d.selesai;
+    cb.setAttribute("aria-label","Tandai selesai: "+d.judul);
+    cb.onchange = ()=>{ d.selesai = cb.checked; simpan(); };
+
+    const isi = document.createElement("div");
+    isi.className = "isi";
+    const a = document.createElement("a");
+    a.className = "judul";
+    a.href = d.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = d.judul;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = d.jenis + " • " + d.bagian;
+    isi.append(a, meta);
+    if(d.catatan){
+      const c = document.createElement("div");
+      c.className = "catatan";
+      c.textContent = d.catatan;
+      isi.appendChild(c);
+    }
+
+    const h = document.createElement("button");
+    h.className = "hapus"; h.type = "button";
+    h.textContent = "Hapus";
+    h.onclick = ()=>{
+      if(confirm("Hapus link \""+d.judul+"\"?")){
+        data = data.filter(x=>x.id!==d.id); simpan();
+      }
+    };
+
+    li.append(cb, isi, h);
+    ul.appendChild(li);
+  });
+}
+
+$("formTambah").addEventListener("submit", e=>{
+  e.preventDefault();
+  data.push({
+    id: Date.now(),
+    judul: $("fJudul").value.trim(),
+    url: $("fUrl").value.trim(),
+    jenis: $("fJenis").value,
+    bagian: $("fBagian").value,
+    catatan: $("fCatatan").value.trim(),
+    selesai: false
+  });
+  e.target.reset();
+  simpan();
+});
+$("cari").addEventListener("input", gambar);
+$("urut").addEventListener("change", gambar);
+
+$("btnUnduh").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cpns-reffita-cadangan.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("btnMuat").onclick = ()=> $("fileMuat").click();
+$("fileMuat").onchange = e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const baru = JSON.parse(r.result);
+      if(!Array.isArray(baru)) throw 0;
+      if(confirm("Ganti semua data saat ini dengan isi cadangan ("+baru.length+" link)?")){
+        data = baru; simpan();
+      }
+    }catch(err){ alert("File cadangan tidak valid."); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+};
+
+gambar();
+</script>
+</body>
+</html>
