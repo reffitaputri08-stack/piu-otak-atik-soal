@@ -423,6 +423,17 @@ footer svg{width:46px;height:46px;vertical-align:middle;margin:0 8px}
 @media(prefers-reduced-motion:reduce){
   .timeline-item.aktif .timeline-nomor{animation:none}
 }
+/* ===== GERAKAN HEWAN LAUT ===== */
+.hewan{
+  animation:hewanMengambang 3.5s ease-in-out infinite;
+}
+.hewan:nth-child(even){
+  animation-delay:.8s;
+}
+@keyframes hewanMengambang{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-5px) rotate(2deg)}
+}
 </style>
 </head>
 <body>
