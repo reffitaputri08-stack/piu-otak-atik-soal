@@ -1771,6 +1771,310 @@ function muatTimeline(){
 
 let progresTimeline = muatTimeline();
 
+// ===== SKD MASTERY TRACKER =====
+
+const KUNCI_SKD = "cpns-reffita-skd-v1";
+
+const MATERI_SKD = [
+  {
+    kode:"TWK",
+    nama:"🇮🇩 Tes Wawasan Kebangsaan",
+    materi:[
+      {
+        nama:"Materi TWK",
+        items:[
+          "Nasionalisme",
+          "Integritas",
+          "Bela Negara",
+          "Empat Konsensus Kebangsaan",
+          "Bahasa Indonesia"
+        ]
+      }
+    ]
+  },
+  {
+    kode:"TIU",
+    nama:"🧩 Tes Intelegensia Umum",
+    materi:[
+      {
+        nama:"Kemampuan Verbal",
+        items:[
+          "Silogisme",
+          "Penalaran Induktif",
+          "Penalaran Analitis"
+        ]
+      },
+      {
+        nama:"Kemampuan Numerik",
+        items:[
+          "Berhitung",
+          "Deret Angka",
+          "Perbandingan Kuantitatif",
+          "Soal Cerita"
+        ]
+      },
+      {
+        nama:"Kemampuan Figural",
+        items:[
+          "Serial",
+          "Analogi",
+          "Penalaran Matriks"
+        ]
+      }
+    ]
+  },
+  {
+    kode:"TKP",
+    nama:"💡 Tes Karakteristik Pribadi",
+    materi:[
+      {
+        nama:"Materi TKP",
+        items:[
+          "Pelayanan Publik",
+          "Jejaring Kerja",
+          "Sosial Budaya",
+          "Adaptasi terhadap Perkembangan TIK",
+          "Profesionalisme",
+          "Anti-Radikalisme"
+        ]
+      }
+    ]
+  }
+];
+
+function muatSKD(){
+  try{
+    const hasil = JSON.parse(localStorage.getItem(KUNCI_SKD));
+    return hasil && typeof hasil === "object" && !Array.isArray(hasil)
+      ? hasil
+      : {};
+  }catch(e){
+    return {};
+  }
+}
+
+let progresSKD = muatSKD();
+
+function simpanSKD(){
+  try{
+    localStorage.setItem(
+      KUNCI_SKD,
+      JSON.stringify(progresSKD)
+    );
+  }catch(e){
+    alert("Progres SKD belum berhasil disimpan.");
+  }
+
+  gambarSKD();
+}
+
+function gambarSKD(){
+
+  const wadah = $("daftarMateriSKD");
+  wadah.innerHTML = "";
+
+  const ringkasan = {};
+
+  MATERI_SKD.forEach(subtes=>{
+
+    let total = 0;
+    let selesai = 0;
+
+    const grup = document.createElement("details");
+    grup.className = "lipat";
+
+    const judul = document.createElement("summary");
+    judul.textContent = subtes.nama;
+
+    grup.appendChild(judul);
+
+    const isi = document.createElement("div");
+    isi.className = "lipat-isi";
+
+    subtes.materi.forEach(kelompok=>{
+
+      const bagian = document.createElement("div");
+      bagian.className = "skd-kelompok";
+
+      const namaKelompok = document.createElement("h4");
+      namaKelompok.textContent = kelompok.nama;
+
+      bagian.appendChild(namaKelompok);
+
+      kelompok.items.forEach((materi,index)=>{
+
+        const id = subtes.kode+"-"+kelompok.nama+"-"+index;
+        const status = !!progresSKD[id];
+
+        total++;
+
+        if(status) selesai++;
+
+        const label = document.createElement("label");
+        label.className = "skd-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = status;
+
+        checkbox.addEventListener("change",()=>{
+
+          if(checkbox.checked){
+            progresSKD[id] = true;
+          }else{
+            delete progresSKD[id];
+          }
+
+          simpanSKD();
+        });
+
+        const teks = document.createElement("span");
+        teks.textContent = materi;
+
+        label.append(checkbox,teks);
+        bagian.appendChild(label);
+      });
+
+      isi.appendChild(bagian);
+    });
+
+    grup.appendChild(isi);
+    wadah.appendChild(grup);
+
+    const persen = total
+      ? Math.round(selesai/total*100)
+      : 0;
+
+    ringkasan[subtes.kode] = {
+      total,
+      selesai,
+      persen
+    };
+  });
+
+  // ===== HITUNG PROGRES KESELURUHAN =====
+
+  const totalMateri = Object.values(ringkasan)
+    .reduce((jumlah,item)=>jumlah+item.total,0);
+
+  const totalSelesai = Object.values(ringkasan)
+    .reduce((jumlah,item)=>jumlah+item.selesai,0);
+
+  const persenTotal = totalMateri
+    ? Math.round(totalSelesai/totalMateri*100)
+    : 0;
+
+  $("skdTotalPersen").textContent = persenTotal+"%";
+
+  $("skdTotalDetail").textContent =
+    totalSelesai+" dari "+totalMateri+" materi dikuasai";
+
+  $("skdTotalBar").style.width = persenTotal+"%";
+
+  // ===== TAMPILKAN PROGRES SETIAP SUBTES =====
+
+  ["TWK","TIU","TKP"].forEach(kode=>{
+
+    const hasil = ringkasan[kode];
+
+    $( "skd"+kode ).textContent = hasil.persen+"%";
+
+    $("skd"+kode+"Detail").textContent =
+      hasil.selesai+"/"+hasil.total+" materi";
+
+    $("skd"+kode+"Bar").style.width =
+      hasil.persen+"%";
+  });
+
+  // ===== ANALISIS TERKUAT DAN TERLEMAH =====
+
+  const daftar = Object.entries(ringkasan);
+
+  const nilai = daftar.map(([kode,item])=>({
+    kode,
+    persen:item.persen
+  }));
+
+  const semuaKosong = totalSelesai === 0;
+
+  if(semuaKosong){
+
+    $("skdTerkuat").textContent = "Belum ada data";
+    $("skdTerlemah").textContent = "Belum ada data";
+
+  }else{
+
+    const tertinggi = Math.max(...nilai.map(x=>x.persen));
+    const terendah = Math.min(...nilai.map(x=>x.persen));
+
+    const namaTertinggi = nilai
+      .filter(x=>x.persen===tertinggi)
+      .map(x=>x.kode);
+
+    const namaTerendah = nilai
+      .filter(x=>x.persen===terendah)
+      .map(x=>x.kode);
+
+    $("skdTerkuat").textContent =
+      namaTertinggi.join(", ")+" ("+tertinggi+"%)";
+
+    $("skdTerlemah").textContent =
+      namaTerendah.join(", ")+" ("+terendah+"%)";
+  }
+
+  // ===== DAFTAR PRIORITAS BELAJAR =====
+
+  const daftarPrioritas = $("skdPrioritas");
+  daftarPrioritas.innerHTML = "";
+
+  let prioritas = [];
+
+  MATERI_SKD.forEach(subtes=>{
+
+    subtes.materi.forEach(kelompok=>{
+
+      kelompok.items.forEach((materi,index)=>{
+
+        const id = subtes.kode+"-"+kelompok.nama+"-"+index;
+
+        if(!progresSKD[id]){
+          prioritas.push({
+            kode:subtes.kode,
+            nama:materi
+          });
+        }
+      });
+    });
+  });
+
+  if(prioritas.length===0){
+
+    const li = document.createElement("li");
+    li.textContent = "Semua materi telah ditandai dikuasai. Pertahankan dengan latihan soal!";
+    daftarPrioritas.appendChild(li);
+
+  }else{
+
+    prioritas.slice(0,7).forEach(item=>{
+
+      const li = document.createElement("li");
+
+      li.textContent = item.kode+" — "+item.nama;
+
+      daftarPrioritas.appendChild(li);
+    });
+
+    if(prioritas.length>7){
+      const li = document.createElement("li");
+
+      li.textContent =
+        "Dan "+(prioritas.length-7)+" materi lainnya.";
+
+      daftarPrioritas.appendChild(li);
+    }
+  }
+}
+
 function tanggalLokal(teks, akhir=false){
   const [tahun,bulan,hari] = teks.split("-").map(Number);
   return akhir
