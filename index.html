@@ -1644,7 +1644,8 @@ const skd = Array.isArray(cadangan)
         !Array.isArray(links) ||
         !objekValid(tracker) ||
         !objekValid(dokumen) ||
-        !objekValid(timeline)
+        !objekValid(timeline) ||
+!objekValid(skd)
       ){
         throw new Error("Format tidak valid");
       }
