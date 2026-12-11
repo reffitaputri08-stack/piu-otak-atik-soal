@@ -715,6 +715,98 @@ footer svg{width:46px;height:46px;vertical-align:middle;margin:0 8px}
   .skd-analisis-item{padding:10px}
 }
 
+/* ===== HORIZONTAL TIMELINE ===== */
+
+#timelineList {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 16px 4px 22px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+#timelineList .timeline-item {
+  flex: 0 0 260px;
+  min-width: 260px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #eaf5ff;
+  border: 2px solid #c7e3f8;
+  scroll-snap-align: start;
+  box-sizing: border-box;
+}
+
+#timelineList .timeline-item.aktif {
+  background: #dff4f5;
+  border-color: #65bdc8;
+}
+
+#timelineList .timeline-item.tuntas {
+  background: #e3f5ed;
+  border-color: #8bcbb0;
+}
+
+#timelineList .timeline-nomor {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #75aeda;
+  color: white;
+  font-weight: bold;
+}
+
+#timelineList .timeline-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+#timelineList .timeline-info strong {
+  line-height: 1.4;
+}
+
+#timelineList .timeline-tanggal {
+  font-size: 12px;
+  color: #54738d;
+}
+
+#timelineList .timeline-status {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#timelineList .timeline-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#timelineList .timeline-check input {
+  cursor: pointer;
+}
+
+/* Tampilan HP */
+@media (max-width: 600px) {
+  #timelineList .timeline-item {
+    flex-basis: 230px;
+    min-width: 230px;
+  }
+}
+
 </style>
 </head>
 <body>
