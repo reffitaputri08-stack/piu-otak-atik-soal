@@ -943,12 +943,12 @@ function gambarTracker(){
   let selesai = 0;
 
   KATEGORI_TUGAS.forEach((kelompok,index)=>{
-    const grup = document.createElement("div");
-    grup.className = "grup-tugas";
+    const grup = document.createElement("details");
+grup.className = "lipat grup-tugas";
 
-    const judul = document.createElement("h3");
-    judul.textContent = kelompok.nama;
-    grup.appendChild(judul);
+const judul = document.createElement("summary");
+judul.textContent = kelompok.nama;
+grup.appendChild(judul);
 
     const list = document.createElement("div");
     list.className = "tugas-list";
