@@ -80,7 +80,95 @@ li input[type=checkbox]{width:22px;height:22px;accent-color:var(--sukses);flex:n
 
 footer{background:var(--pantai);border-radius:50% 50% 0 0 / 30px 30px 0 0;text-align:center;padding:34px 20px 30px;color:#6B5A2B;font-weight:500}
 footer svg{width:46px;height:46px;vertical-align:middle;margin:0 8px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
+
+/* ===== CPNS ADMINISTRATION TRACKER ===== */
+.tracker-intro{
+  background:linear-gradient(135deg,#EAF7FA,#D3F0F7);
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:16px;
+}
+.tracker-intro h3{margin:0 0 5px;color:var(--laut-dalam)}
+.tracker-intro p{margin:0;color:var(--redup);font-size:.92rem}
+.statistik{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:18px;
+}
+.stat{
+  background:var(--air);
+  border:1px solid var(--garis);
+  border-radius:15px;
+  padding:12px;
+  text-align:center;
+}
+.stat strong{display:block;font-size:1.45rem;color:var(--laut)}
+.stat span{font-size:.78rem;color:var(--redup)}
+.tracker-bar{
+  height:12px;
+  background:var(--buih);
+  border-radius:20px;
+  overflow:hidden;
+  margin:8px 0;
+}
+.tracker-fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--laut-terang),var(--sukses));
+  transition:width .3s;
+}
+.grup-tugas{margin-top:20px}
+.grup-tugas h3{
+  color:var(--laut-dalam);
+  font-size:1rem;
+  margin:0 0 9px;
+}
+.tugas-list{display:grid;gap:9px}
+.tugas{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px;
+  border:1.5px solid var(--garis);
+  border-radius:15px;
+  background:#fff;
+}
+.tugas.done{
+  background:#EAF8F3;
+  border-color:#9AD8C2;
+}
+.tugas input{width:21px;height:21px;flex:none;margin-top:2px;accent-color:var(--sukses)}
+.tugas-info{flex:1;min-width:0}
+.tugas-info strong{display:block;font-size:.94rem}
+.tugas.done strong{text-decoration:line-through;color:var(--redup)}
+.tugas-info small{display:block;color:var(--redup);font-size:.8rem;margin-top:3px}
+.tugas-info .tanggal{color:var(--sukses)}
+.catatan-tracker{
+  background:#FFF8E8;
+  border:1px solid #F0D99A;
+  border-radius:14px;
+  padding:12px;
+  color:#765D20;
+  font-size:.85rem;
+  margin-top:16px;
+}
+.quote-tracker{
+  margin-top:18px;
+  padding:18px;
+  text-align:center;
+  border-radius:18px;
+  background:linear-gradient(145deg,var(--laut-dalam),var(--laut));
+  color:white;
+}
+.quote-tracker strong{display:block;font-size:1.08rem;margin-bottom:6px}
+.quote-tracker p{margin:0;color:#D3F0F7;font-size:.9rem}
+@media(max-width:560px){
+  .statistik{gap:6px}
+  .stat{padding:9px 4px}
+  .stat strong{font-size:1.2rem}
+}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
