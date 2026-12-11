@@ -1580,14 +1580,17 @@ $("urut").addEventListener("change", gambar);
 // ===== BACKUP DAN RESTORE SEMUA DATA =====
 
 $("btnUnduh").onclick = ()=>{
-  const cadangan = {
-    versi: 3,
+  
+const cadangan = {
+    versi: 4,
     tanggal: new Date().toISOString(),
     links: data,
     tracker: progresTugas,
     dokumen: statusDokumen,
-    timeline: progresTimeline
-  };
+    timeline: progresTimeline,
+    skd: progresSKD
+};
+
 
   const blob = new Blob(
     [JSON.stringify(cadangan,null,2)],
