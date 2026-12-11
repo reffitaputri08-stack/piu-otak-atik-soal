@@ -434,6 +434,45 @@ footer svg{width:46px;height:46px;vertical-align:middle;margin:0 8px}
   0%,100%{transform:translateY(0) rotate(-2deg)}
   50%{transform:translateY(-5px) rotate(2deg)}
 }
+
+/* ===== BUBBLE POP INTERACTION ===== */
+.bubble-pop{
+  position:fixed;
+  left:0;
+  top:0;
+  width:0;
+  height:0;
+  z-index:99999;
+  pointer-events:none;
+}
+
+.bubble-pop span{
+  position:absolute;
+  left:0;
+  top:0;
+  width:var(--ukuran);
+  height:var(--ukuran);
+  border:2px solid rgba(61,181,214,.75);
+  border-radius:50%;
+  background:rgba(211,240,247,.65);
+  box-shadow:inset -2px -2px 4px rgba(19,122,158,.12);
+  animation:gelembungPop .75s ease-out forwards;
+}
+
+@keyframes gelembungPop{
+  0%{
+    transform:translate(0,0) scale(.3);
+    opacity:0;
+  }
+  20%{opacity:1}
+  75%{
+    opacity:.8;
+  }
+  100%{
+    transform:translate(var(--gerak-x),var(--gerak-y)) scale(1.25);
+    opacity:0;
+  }
+}
 </style>
 </head>
 <body>
